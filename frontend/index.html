@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Study Assistant Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon">AI</div>
+        <h1>Study Assistant</h1>
+        <p>Your personal AI learning companion</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="showLoginBtn" class="auth-tab active" type="button">Login</button>
+        <button id="showSignupBtn" class="auth-tab" type="button">Sign Up</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <h2>Welcome Back!</h2>
+        <p>Login to continue learning.</p>
+
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+
+        <button type="submit" id="loginBtn" class="auth-submit">Login</button>
+        <p id="loginMessage" class="auth-message"></p>
+      </form>
+
+      <form id="signupForm" class="auth-form hidden">
+        <h2>Create Account</h2>
+        <p>Start your AI-powered learning journey.</p>
+
+        <label for="signupName">Full Name</label>
+        <input type="text" id="signupName" placeholder="Enter your name" required>
+
+        <label for="signupEmail">Email Address</label>
+        <input type="email" id="signupEmail" placeholder="Enter your email" required>
+
+        <label for="signupPassword">Password</label>
+        <input type="password" id="signupPassword" placeholder="Minimum 8 characters" minlength="8" required>
+
+        <button type="submit" id="signupBtn" class="auth-submit">Create Account</button>
+        <p id="signupMessage" class="auth-message"></p>
+      </form>
+    </div>
+  </section>
+
+
+  <!-- MAIN APPLICATION -->
+  <div class="app hidden" id="app">
+
+    <aside class="sidebar">
+      <h2>🤖 AI Study</h2>
+      <p class="sidebar-subtitle">Your Smart Learning Partner</p>
+
+      <div class="sidebar-user">
+        <span>Logged in as</span>
+        <strong id="sidebarUserName">Student</strong>
+        <small id="sidebarUserEmail"></small>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-page="dashboard">🏠 Dashboard</button>
+        <button class="nav-btn" data-page="progress">📊 Progress</button>
+        <button class="nav-btn" data-page="chat">💬 AI Chat</button>
+        <button class="nav-btn" data-page="summary">📄 Summary</button>
+        <button class="nav-btn" data-page="notes">📝 Study Notes</button>
+        <button class="nav-btn" data-page="mcq">❓ MCQ Quiz</button>
+        <button class="nav-btn" data-page="flashcards">🎴 Flashcards</button>
+        <button class="nav-btn" data-page="interview">🎯 Interview Prep</button>
+        <button class="nav-btn" data-page="explain">💡 Explain Topic</button>
+      </nav>
+
+      <button id="themeBtn" class="theme-btn">🌙 Dark Mode</button>
+      <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+    </aside>
+
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <h2>AI Study Assistant Pro</h2>
+        <span id="welcomeUser">Welcome, Student!</span>
+      </header>
+
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="page active">
+
+        <div class="welcome">
+          <h1>Welcome to AI Study Assistant 🚀</h1>
+          <p>Upload your PDFs and learn smarter with Artificial Intelligence.</p>
+        </div>
+
+        <div class="upload-card">
+          <h2>📚 Upload Your Study PDFs</h2>
+          <p>Upload one or multiple PDF documents to start learning.</p>
+
+          <form id="uploadForm">
+            <input type="file" id="pdfInput" accept=".pdf,application/pdf" multiple required>
+            <button type="submit" id="uploadBtn">Upload PDFs</button>
+          </form>
+
+          <p id="uploadStatus"></p>
+
+          <h3 class="section-heading">Uploaded Documents</h3>
+          <div id="uploadedFiles"></div>
+        </div>
+
+        <h2 class="section-heading">AI Study Tools</h2>
+
+        <div class="tool-grid">
+          <div class="tool-card" data-open-page="chat">
+            <h2>💬</h2>
+            <h3>AI PDF Chat</h3>
+            <p>Ask questions about your PDFs.</p>
+          </div>
+
+          <div class="tool-card" data-open-page="summary">
+            <h2>📄</h2>
+            <h3>PDF Summary</h3>
+            <p>Generate intelligent summaries.</p>
+          </div>
+
+          <div class="tool-card" data-open-page="notes">
+            <h2>📝</h2>
+            <h3>Study Notes</h3>
+            <p>Create notes for revision.</p>
+          </div>
+
+          <div class="tool-card" data-open-page="mcq">
+            <h2>❓</h2>
+            <h3>MCQ Quiz</h3>
+            <p>Test your knowledge.</p>
+          </div>
+
+          <div class="tool-card" data-open-page="flashcards">
+            <h2>🎴</h2>
+            <h3>Flashcards</h3>
+            <p>Practice important concepts.</p>
+          </div>
+
+          <div class="tool-card" data-open-page="interview">
+            <h2>🎯</h2>
+            <h3>Interview Preparation</h3>
+            <p>Prepare for technical interviews.</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- PROGRESS -->
+      <section id="progress" class="page">
+        <h1>📊 Study Progress Dashboard</h1>
+        <p>Track your learning activity.</p>
+
+        <div class="progress-grid">
+          <div class="progress-card">
+            <h3>PDF Uploads</h3>
+            <h2 id="statUploads">0</h2>
+          </div>
+
+          <div class="progress-card">
+            <h3>Summaries</h3>
+            <h2 id="statSummaries">0</h2>
+          </div>
+
+          <div class="progress-card">
+            <h3>Study Notes</h3>
+            <h2 id="statNotes">0</h2>
+          </div>
+
+          <div class="progress-card">
+            <h3>Quizzes</h3>
+            <h2 id="statQuizzes">0</h2>
+          </div>
+
+          <div class="progress-card">
+            <h3>Correct Answers</h3>
+            <h2 id="statCorrect">0</h2>
+          </div>
+
+          <div class="progress-card">
+            <h3>Flashcards</h3>
+            <h2 id="statFlashcards">0</h2>
+          </div>
+        </div>
+
+        <h2 class="section-heading">Quiz Progress</h2>
+        <div class="progress-bar">
+          <div id="quizProgressBar" class="progress-fill"></div>
+        </div>
+        <p id="quizProgress">No quiz activity yet.</p>
+
+        <h2 class="section-heading">Recent Activity</h2>
+        <div id="activityList" class="output">No activity yet.</div>
+      </section>
+
+
+      <!-- AI CHAT -->
+      <section id="chat" class="page">
+        <h1>💬 AI PDF Chat</h1>
+        <p>Ask anything about your uploaded PDFs.</p>
+
+        <div class="chat-history-section">
+          <h3>Chat History</h3>
+          <button id="newChatBtn" type="button">+ New Chat</button>
+          <div id="chatHistory"></div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+          <p>AI: Hello! Upload a PDF and ask me anything.</p>
+        </div>
+
+        <form id="askForm" class="chat-form">
+          <input type="text" id="questionInput" placeholder="Ask your question..." required>
+          <button type="submit" id="askBtn">Send</button>
+        </form>
+      </section>
+
+
+      <!-- SUMMARY -->
+      <section id="summary" class="page">
+        <h1>📄 PDF Summary Generator</h1>
+        <p>Generate a detailed summary of your uploaded documents.</p>
+
+        <button id="summaryBtn">Generate Summary</button>
+        <button id="downloadSummaryPdfBtn" class="secondary-btn">Download PDF</button>
+
+        <div id="summaryOutput" class="output"></div>
+      </section>
+
+
+      <!-- NOTES -->
+      <section id="notes" class="page">
+        <h1>📝 AI Study Notes</h1>
+        <p>Generate useful study notes from your PDF documents.</p>
+
+        <select id="notesType">
+          <option value="detailed">Detailed Notes</option>
+          <option value="short">Short Notes</option>
+          <option value="exam">Exam Preparation Notes</option>
+          <option value="revision">Quick Revision Notes</option>
+        </select>
+
+        <button id="notesBtn">Generate Notes</button>
+        <button id="downloadNotesBtn" class="secondary-btn">Download TXT</button>
+        <button id="downloadNotesPdfBtn" class="secondary-btn">Download PDF</button>
+
+        <div id="notesOutput" class="output notes-output"></div>
+      </section>
+
+
+      <!-- MCQ -->
+
+      <!-- MCQ -->
+      <section id="mcq" class="page">
+        <h1>❓ AI MCQ Quiz</h1>
+        <p>Generate multiple-choice questions from your uploaded PDFs.</p>
+
+        <div class="tool-card">
+          <label for="quizCount">Number of Questions</label>
+          <select id="quizCount">
+            <option value="10">10 Questions</option>
+            <option value="20" selected>20 Questions</option>
+            <option value="30">30 Questions</option>
+          </select>
+
+          <label for="quizDifficulty">Difficulty Level</label>
+          <select id="quizDifficulty">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+
+          <button id="generateQuizBtn">✨ Generate Quiz</button>
+        </div>
+
+        <div id="quizOutput" class="output"></div>
+
+        <div id="quizContainer" class="hidden">
+          <h2 id="quizQuestion"></h2>
+          <div id="quizOptions"></div>
+          <p id="quizFeedback"></p>
+          <button id="nextQuestionBtn">Next Question</button>
+          <p id="quizProgress"></p>
+        </div>
+
+        <div id="quizResult" class="output hidden">
+          <h2>🎉 Quiz Completed!</h2>
+          <h3 id="quizFinalScore"></h3>
+          <p id="quizPercentage"></p>
+          <button id="generateQuizBtnAgain">Try Again</button>
+        </div>
+      </section>
+
+
+
+      <!-- FLASHCARDS -->
+      <section id="flashcards" class="page">
+        <h1>🎴 AI Flashcards</h1>
+        <p>Learn key terms and concepts using flashcards.</p>
+
+        <button id="generateFlashcardsBtn">Generate Flashcards</button>
+
+        <div id="flashcardStudy" class="hidden">
+          <div id="flashcard" class="flashcard">
+            <h2 id="flashcardText">Your flashcard will appear here.</h2>
+            <p>Click to reveal the answer</p>
+          </div>
+
+          <div class="flashcard-controls">
+            <button id="previousFlashcardBtn">Previous</button>
+            <button id="flipFlashcardBtn">Show Answer</button>
+            <button id="nextFlashcardBtn">Next</button>
+          </div>
+
+          <p id="flashcardProgress"></p>
+        </div>
+      </section>
+
+
+      <!-- INTERVIEW -->
+      <section id="interview" class="page">
+        <h1>🎯 Interview Preparation</h1>
+        <p>Generate interview questions and answers from your study materials.</p>
+
+        <select id="interviewLevel">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+
+        <button id="interviewBtn">Generate Interview Questions</button>
+
+        <div id="interviewOutput" class="output"></div>
+      </section>
+
+
+      <!-- EXPLAIN -->
+      <section id="explain" class="page">
+        <h1>💡 AI Topic Explainer</h1>
+        <p>Understand difficult topics in simple language.</p>
+
+        <input type="text" id="topicInput" placeholder="Enter a topic to explain">
+
+        <button id="explainBtn">Explain Topic</button>
+
+        <div id="explainOutput" class="output"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
