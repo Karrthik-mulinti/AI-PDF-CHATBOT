@@ -2,6 +2,7 @@
 import os
 import uuid
 import sqlite3
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import List
 
@@ -12,6 +13,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr
 from pwdlib import PasswordHash
 from google import genai
@@ -21,21 +24,30 @@ from google import genai
 
 load_dotenv()
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+DATABASE = str(BASE_DIR / "study_assistant.db")
+
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 if not JWT_SECRET_KEY:
-    raise RuntimeError("JWT_SECRET_KEY is missing from .env")
+    raise RuntimeError("JWT_SECRET_KEY is missing from environment variables")
 
 if not GEMINI_API_KEY:
-    raise RuntimeError("GEMINI_API_KEY is missing from .env")
+    raise RuntimeError("GEMINI_API_KEY is missing from environment variables")
+
+if not FRONTEND_DIR.is_dir():
+    raise RuntimeError("Frontend folder not found")
+
+if not (FRONTEND_DIR / "index.html").is_file():
+    raise RuntimeError("frontend/index.html not found")
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 MODEL_NAME = "gemini-3.5-flash-lite"
-DATABASE = "study_assistant.db"
 
-app = FastAPI(title="AI Study Assistant API")
+app = FastAPI(title="AI PDF Chatbot API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,8 +60,7 @@ app.add_middleware(
 password_hash = PasswordHash.recommended()
 security = HTTPBearer()
 
-# Uploaded documents are separated by authenticated user ID.
-# They are stored in memory for now.
+# Uploaded documents are stored in memory for now.
 user_documents = {}
 
 
@@ -261,13 +272,11 @@ def get_profile(current_user=Depends(get_current_user)):
     }
 
 
-# ---------------- HOME ----------------
+# ---------------- HOME / FRONTEND ----------------
 
 @app.get("/")
 def home():
-    return {
-        "message": "AI Study Assistant API is running!"
-    }
+    return FileResponse(FRONTEND_DIR / "index.html")
 
 
 # ---------------- PDF UPLOAD ----------------
@@ -510,3 +519,13 @@ PDF CONTENT:
             status_code=503,
             detail=f"AI service error: {str(error)}"
         )
+
+
+# ---------------- SERVE FRONTEND CSS AND JAVASCRIPT ----------------
+# Keep this mount AFTER all API routes.
+
+app.mount(
+    "/",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend"
+)
