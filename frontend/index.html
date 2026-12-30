@@ -20,8 +20,15 @@
       </div>
 
       <div class="auth-tabs">
-       <button id="showLoginBtn" class="auth-tab active" type="button" onclick="showLogin()">Login</button>
-       <button id="showSignupBtn" class="auth-tab" type="button" onclick="showSignup()">Sign Up</button>
+      <button id="showLoginBtn" class="auth-tab active" type="button"
+onclick="document.getElementById('loginForm').classList.remove('hidden'); document.getElementById('signupForm').classList.add('hidden'); this.classList.add('active'); document.getElementById('showSignupBtn').classList.remove('active');">
+Login
+</button>
+
+<button id="showSignupBtn" class="auth-tab" type="button"
+onclick="document.getElementById('signupForm').classList.remove('hidden'); document.getElementById('loginForm').classList.add('hidden'); this.classList.add('active'); document.getElementById('showLoginBtn').classList.remove('active');">
+Sign Up
+</button>
       </div>
 
       <form id="loginForm" class="auth-form">
