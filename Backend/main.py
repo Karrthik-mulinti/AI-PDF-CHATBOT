@@ -66,31 +66,70 @@ user_documents = {}
 
 # ---------------- DATABASE ----------------
 
+DATABASE = "/data/study_assistant.db"
+
+# Make sure the Railway volume folder exists
+os.makedirs("/data", exist_ok=True)
+
+
 def get_connection():
-    connection = sqlite3.connect(DATABASE)
+    connection = sqlite3.connect(
+        DATABASE,
+        timeout=30,
+        check_same_thread=False
+    )
+
     connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA busy_timeout = 30000")
+
     return connection
 
 
 def initialize_database():
     connection = get_connection()
 
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
-            password TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        )
-    """)
+    try:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+        """)
 
-    connection.commit()
-    connection.close()
+        connection.commit()
+
+    finally:
+        connection.close()
 
 
 initialize_database()
 
+
+@app.get("/db-check")
+def database_check():
+    try:
+        connection = get_connection()
+
+        users_count = connection.execute(
+            "SELECT COUNT(*) FROM users"
+        ).fetchone()[0]
+
+        connection.close()
+
+        return {
+            "database_status": "working",
+            "database_path": DATABASE,
+            "users_count": users_count
+        }
+
+    except Exception as error:
+        return {
+            "database_status": "error",
+            "error": str(error)
+        }
 
 # ---------------- REQUEST MODELS ----------------
 
