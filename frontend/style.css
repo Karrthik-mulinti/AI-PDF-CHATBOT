@@ -744,3 +744,18 @@ body.dark #flashcardProgress {
     padding: 25px;
   }
 }
+/* FIX SIGNUP FORM */
+
+#signupForm:not(.hidden) {
+    display: flex !important;
+    flex-direction: column;
+}
+
+#signupForm.hidden {
+    display: none !important;
+}
+
+.auth-tab {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
