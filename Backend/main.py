@@ -26,7 +26,7 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
-DATABASE = "/data/study_assistant.db"
+DATABASE = str(BASE_DIR / "study_assistant.db")
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
