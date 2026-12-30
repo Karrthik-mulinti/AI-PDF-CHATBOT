@@ -850,9 +850,8 @@ $("downloadNotesPdfBtn").addEventListener("click", () => {
 });
 
 
-// ================= MCQ QUIZ =================
 
-// ================= MCQ QUIZ =================
+ // ================= MCQ QUIZ =================
 
 let quizDifficultyLevel = "Medium";
 
@@ -872,7 +871,7 @@ $("generateQuizBtn").addEventListener("click", async () => {
   $("quizResult").classList.add("hidden");
 
   try {
-    const answer = await askAI(
+    const answer = await askAI(`
 Generate exactly ${questionCount} multiple-choice questions
 from my uploaded PDF documents.
 
@@ -887,15 +886,14 @@ Requirements:
 - Use only information from uploaded PDFs.
 
 Return ONLY valid JSON:
-
 [
  {
   "question": "Question text",
   "options": [
-   "A. Option one",
-   "B. Option two",
-   "C. Option three",
-   "D. Option four"
+    "A. Option one",
+    "B. Option two",
+    "C. Option three",
+    "D. Option four"
   ],
   "answer": "A. Option one",
   "explanation": "Explanation of the correct answer"
@@ -937,7 +935,6 @@ Do not include markdown code fences.
       `Generated ${quizQuestions.length} questions successfully!`;
 
     $("quizContainer").classList.remove("hidden");
-
     $("quizFeedback").dataset.answered = "false";
 
     progress.quizzes++;
@@ -949,6 +946,8 @@ Do not include markdown code fences.
     showQuestion();
 
   } catch (error) {
+    console.error("Quiz error:", error);
+
     $("quizOutput").textContent =
       "Could not generate quiz: " + error.message;
 
@@ -956,6 +955,195 @@ Do not include markdown code fences.
     button.disabled = false;
     button.textContent = "✨ Generate Quiz";
   }
+});
+
+
+// ================= DISPLAY QUESTION =================
+
+function showQuestion() {
+  const question = quizQuestions[currentQuestionIndex];
+
+  if (!question) return;
+
+  $("quizQuestion").textContent =
+    `${currentQuestionIndex + 1}. ${question.question}`;
+
+  $("quizOptions").innerHTML = "";
+  $("quizFeedback").textContent = "";
+  $("quizFeedback").dataset.answered = "false";
+
+  question.options.forEach(option => {
+    const button = document.createElement("button");
+
+    button.textContent = option;
+    button.className = "quiz-option";
+
+    button.addEventListener("click", () => {
+      checkAnswer(button, option, question);
+    });
+
+    $("quizOptions").appendChild(button);
+  });
+
+  $("nextQuestionBtn").disabled = true;
+
+  $("nextQuestionBtn").textContent =
+    currentQuestionIndex === quizQuestions.length - 1
+      ? "Finish Quiz"
+      : "Next Question";
+
+  $("quizContainer").querySelector("#quizProgress").textContent =
+    `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+}
+
+
+// ================= CHECK ANSWER =================
+
+function checkAnswer(selectedButton, selected, question) {
+  if ($("quizFeedback").dataset.answered === "true") {
+    return;
+  }
+
+  $("quizFeedback").dataset.answered = "true";
+
+  const normalize = value =>
+    String(value).trim().toLowerCase();
+
+  const correctAnswer = normalize(question.answer);
+  const selectedAnswer = normalize(selected);
+
+  const correctOption = question.options.find(option =>
+    normalize(option) === correctAnswer
+  );
+
+  const isCorrect =
+    selectedAnswer === correctAnswer ||
+    (correctOption && selectedAnswer === normalize(correctOption));
+
+  progress.totalQuestions++;
+
+  if (isCorrect) {
+    correctAnswers++;
+    progress.correct++;
+
+    selectedButton.classList.add("correct");
+
+    $("quizFeedback").textContent =
+      "✅ Correct Answer!\n\n" + question.explanation;
+
+  } else {
+    selectedButton.classList.add("incorrect");
+
+    $("quizFeedback").textContent =
+      "❌ Incorrect Answer!\n\nCorrect answer: " +
+      question.answer +
+      "\n\nExplanation: " +
+      question.explanation;
+  }
+
+  document.querySelectorAll("#quizOptions .quiz-option").forEach(button => {
+    button.disabled = true;
+
+    if (
+      normalize(button.textContent) === correctAnswer ||
+      (correctOption &&
+        normalize(button.textContent) === normalize(correctOption))
+    ) {
+      button.classList.add("correct");
+    }
+  });
+
+  $("nextQuestionBtn").disabled = false;
+
+  saveProgress();
+}
+
+
+// ================= NEXT QUESTION =================
+
+$("nextQuestionBtn").addEventListener("click", () => {
+  if ($("quizFeedback").dataset.answered !== "true") {
+    return;
+  }
+
+  currentQuestionIndex++;
+
+  if (currentQuestionIndex >= quizQuestions.length) {
+    finishQuiz();
+    return;
+  }
+
+  showQuestion();
+});
+
+
+// ================= FINISH QUIZ =================
+
+function finishQuiz() {
+  $("quizContainer").classList.add("hidden");
+  $("quizResult").classList.remove("hidden");
+
+  const total = quizQuestions.length;
+
+  const percentage = Math.round(
+    (correctAnswers / total) * 100
+  );
+
+  $("quizFinalScore").textContent =
+    `Your Score: ${correctAnswers}/${total}`;
+
+  $("quizPercentage").textContent =
+    `Percentage: ${percentage}%`;
+
+  $("quizOutput").textContent =
+    "🎉 Congratulations! You completed the quiz.";
+
+  let review = $("quizResultReview");
+
+  if (!review) {
+    review = document.createElement("div");
+    review.id = "quizResultReview";
+    $("quizResult").appendChild(review);
+  }
+
+  review.innerHTML = "<h3>Answer Review</h3>";
+
+  quizQuestions.forEach((question, index) => {
+    const item = document.createElement("div");
+
+    item.style.padding = "12px";
+    item.style.margin = "10px 0";
+    item.style.border = "1px solid #ccc";
+    item.style.borderRadius = "8px";
+
+    const heading = document.createElement("h4");
+    heading.textContent = `${index + 1}. ${question.question}`;
+
+    const answer = document.createElement("p");
+    answer.textContent = "Correct Answer: " + question.answer;
+
+    const explanation = document.createElement("p");
+    explanation.textContent = "Explanation: " + question.explanation;
+
+    item.appendChild(heading);
+    item.appendChild(answer);
+    item.appendChild(explanation);
+
+    review.appendChild(item);
+  });
+
+  addActivity(
+    `Quiz completed: ${correctAnswers}/${total} correct (${percentage}%)`
+  );
+}
+
+
+// ================= TRY AGAIN =================
+
+$("generateQuizBtnAgain").addEventListener("click", () => {
+  $("quizResult").classList.add("hidden");
+  $("quizOutput").textContent = "";
+  $("generateQuizBtn").click();
 });
 
 
