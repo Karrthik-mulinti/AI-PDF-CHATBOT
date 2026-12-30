@@ -872,7 +872,7 @@ $("generateQuizBtn").addEventListener("click", async () => {
   $("quizResult").classList.add("hidden");
 
   try {
-    const answer = await askAI(`
+    const answer = await askAIWithRetry(`
 Generate exactly ${questionCount} multiple-choice questions
 from my uploaded PDF documents.
 
